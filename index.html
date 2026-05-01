@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌍 AI Waste Sorting Advisor 🌍</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
+
+        .score-item {
+            text-align: center;
+        }
+
+        .score-item .label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .score-item .value {
+            font-size: 2em;
+            margin-top: 5px;
+        }
+
+        .upload-section {
+            margin-bottom: 30px;
+        }
+
+        .upload-btn {
+            width: 100%;
+            padding: 20px;
+            font-size: 1.1em;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .upload-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .upload-btn:active {
+            transform: scale(0.98);
+        }
+
+        #imageInput {
+            display: none;
+        }
+
+        .image-preview {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .image-preview img {
+            max-width: 100%;
+            max-height: 400px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .result {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .waste-category {
+            font-size: 2em;
+            margin-bottom: 15px;
+        }
+
+        .waste-name {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .waste-description {
+            font-size: 1em;
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .waste-bins {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .bin {
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+            color: white;
+        }
+
+        .bin.correct {
+            background: #4CAF50;
+            border: 3px solid darkgreen;
+        }
+
+        .bin.other {
+            background: #999;
+        }
+
+        .fun-fact {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #ffc107;
+            margin-top: 15px;
+        }
+
+        .fun-fact-label {
+            font-weight: bold;
+            color: #856404;
+            margin-bottom: 5px;
+        }
+
+        .fun-fact-text {
+            color: #856404;
+            font-size: 0.95em;
+        }
+
+        .loading {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #f5c6cb;
+        }
+
+        .stats {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .stats-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .stats-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .leaderboard {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .leaderboard h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .leaderboard-item:last-child {
+            border-bottom: none;
+        }
+
+        .emoji-large {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="emoji-large">🌍♻️🌱</div>
+            <h1>Waste Sorting Advisor</h1>
+            <p>Take a photo and learn where it goes!</p>
+        </div>
+
+        <div class="score-board">
+            <div class="score-item">
+                <div class="label">📸 Photos</div>
+                <div class="value" id="photoCount">0</div>
+            </div>
+            <div class="score-item">
+                <div class="label">🎯 Score</div>
+                <div class="value" id="totalScore">0</div>
+            </div>
+            <div class="score-item">
+                <div class="label">🏆 Streak</div>
+                <div class="value" id="streak">0</div>
+            </div>
+        </div>
+
+        <div class="upload-section">
+            <input type="file" id="imageInput" accept="image/*" capture="environment">
+            <button class="upload-btn" onclick="document.getElementById('imageInput').click()">📷 Take or Upload Photo</button>
+        </div>
+
+        <div id="errorMessage" class="error" style="display: none;"></div>
+
+        <div id="imagePreview" class="image-preview"></div>
+
+        <div id="loadingSpinner" class="loading" style="display: none;">
+            <div class="spinner"></div>
+            <p style="margin-top: 10px; color: #667eea;">🤖 AI is thinking...</p>
+        </div>
+
+        <div id="result" class="result">
+            <div class="waste-category" id="wasteEmoji"></div>
+            <div class="waste-name" id="wasteName"></div>
+            <div class="waste-description" id="wasteDescription"></div>
+            <div class="waste-bins">
+                <div class="bin" id="bin1"></div>
+                <div class="bin" id="bin2"></div>
+                <div class="bin" id="bin3"></div>
+                <div class="bin" id="bin4"></div>
+            </div>
+            <div class="fun-fact">
+                <div class="fun-fact-label">💡 Fun Fact:</div>
+                <div class="fun-fact-text" id="funFact"></div>
+            </div>
+            <div class="stats">
+                <div class="stats-label">You got this right! 🎉</div>
+                <div class="stats-value">+10 Points!</div>
+            </div>
+        </div>
+
+        <div class="leaderboard">
+            <h3>🏆 Your Stats</h3>
+            <div class="leaderboard-item">
+                <span>Total Waste Sorted:</span>
+                <span id="totalSorted" style="font-weight: bold;">0</span>
+            </div>
+            <div class="leaderboard-item">
+                <span>Accuracy Rate:</span>
+                <span id="accuracyRate" style="font-weight: bold;">0%</span>
+            </div>
+            <div class="leaderboard-item">
+                <span>Total Points Earned:</span>
+                <span id="totalPoints" style="font-weight: bold;">0 🌟</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const wasteDatabase = {
+            'plastic bottle': {
+                emoji: '🍾',
+                name: 'Plastic Bottle',
+                description: 'Used plastic bottles are great for recycling!',
+                correctBin: 'Recycling',
+                bins: ['♻️ Recycling', '🌱 Compost', '🗑️ Trash', '⚠️ Hazardous'],
+                funFact: 'It takes 450+ years for a plastic bottle to decompose in nature! Recycling it saves energy and resources.'
+            },
+            'paper': {
+                emoji: '📄',
+                name: 'Paper',
+                description: 'Paper is one of the easiest things to recycle!',
+                correctBin: 'Recycling',
+                bins: ['♻️ Recycling', '🌱 Compost', '🗑️ Trash', '⚠️ Hazardous'],
+                funFact: 'Recycling one ton of paper saves 17 trees, 7,000 gallons of water, and 4,100 kilowatt-hours of energy!'
+            },
+            'apple': {
+                emoji: '🍎',
+                name: 'Apple',
+                description: 'Fresh fruit waste can be composted!',
+                correctBin: 'Compost',
+                bins: ['♻️ Recycling', '🌱 Compost', '🗑️ Trash', '⚠️ Hazardous'],
+                funFact: 'Composting fruit waste creates nutrient-rich soil for gardens and plants!'
+            },
+            'can': {
+                emoji: '🥫',
+                name: 'Metal Can',
+                description: 'Metal cans are highly recyclable!',
+                correctBin: 'Recycling',
+                bins: ['♻️ Recycling', '🌱 Compost', '🗑️ Trash', '⚠️ Hazardous'],
+                funFact: 'Aluminum cans can be recycled infinitely without losing quality. Recycling one aluminum can saves enough energy to power a laptop for 3 hours!'
+            },
+            'glass': {
+                emoji: '🥤',
+                name: 'Glass Bottle',
+                description: 'Glass can be recycled endlessly!',
+                correctBin: 'Recycling',
+                bins: ['♻️ Recycling', '🌱 Compost', '🗑️ Trash', '⚠️ Hazardous'],
+                funFact: 'Glass recycling saves 40% of the energy needed to make glass from scratch. Glass can be recycled infinitely!'
+            },
+            'plastic bag': {
+                emoji: '🛍️',
+                name: 'Plastic Bag',
+                description: 'Most plastic bags should go in regular trash, not recycling bins!',
+                correctBin: 'Trash',
+                bins: ['♻️ Recycling', '🌱 Compost', '🗑️ Trash', '⚠️ Hazardous'],
+                funFact: 'Plastic bags can tangle in recycling machinery and cause problems. Most should go in the trash!'
+            },
+            'battery': {
+                emoji: '🔋',
+                name: 'Battery',
+                description: 'Batteries contain hazardous materials and need special handling!',
+                correctBin: 'Hazardous',
+                bins: ['♻️ Recycling', '🌱 Compost', '🗑️ Trash', '⚠️ Hazardous'],
+                funFact: 'Batteries contain toxic chemicals like mercury and lithium. Never throw them in regular trash! Take them to a special recycling center.'
+            },
+            'oil': {
+                emoji: '🛢️',
+                name: 'Used Oil',
+                description: 'Used cooking or motor oil is hazardous!',
+                correctBin: 'Hazardous',
+                bins: ['♻️ Recycling', '🌱 Compost', '🗑️ Trash', '⚠️ Hazardous'],
+                funFact: 'One quart of motor oil can contaminate up to 250,000 gallons of water! Always dispose of oil at a hazardous waste facility.'
+            }
+        };
+
+        let stats = {
+            photoCount: 0,
+            totalScore: 0,
+            streak: 0,
+            totalSorted: 0,
+            correctAnswers: 0
+        };
+
+        // Load stats from localStorage
+        function loadStats() {
+            const saved = localStorage.getItem('wasteSortingStats');
+            if (saved) {
+                stats = JSON.parse(saved);
+                updateUI();
+            }
+        }
+
+        // Save stats to localStorage
+        function saveStats() {
+            localStorage.setItem('wasteSortingStats', JSON.stringify(stats));
+        }
+
+        // Update UI with current stats
+        function updateUI() {
+            document.getElementById('photoCount').textContent = stats.photoCount;
+            document.getElementById('totalScore').textContent = stats.totalScore;
+            document.getElementById('streak').textContent = stats.streak;
+            document.getElementById('totalSorted').textContent = stats.totalSorted;
+            const accuracy = stats.totalSorted > 0 ? Math.round((stats.correctAnswers / stats.totalSorted) * 100) : 0;
+            document.getElementById('accuracyRate').textContent = accuracy + '%';
+            document.getElementById('totalPoints').textContent = stats.totalScore + ' 🌟';
+        }
+
+        // Handle image selection
+        document.getElementById('imageInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            stats.photoCount++;
+            stats.totalSorted++;
+            saveStats();
+            updateUI();
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                document.getElementById('imagePreview').innerHTML = `<img src="${event.target.result}" alt="Uploaded waste">`;
+                analyzeWaste();
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // Simple AI analysis (simulated)
+        function analyzeWaste() {
+            document.getElementById('result').classList.remove('show');
+            document.getElementById('loadingSpinner').style.display = 'block';
+            document.getElementById('errorMessage').style.display = 'none';
+
+            // Simulate AI thinking
+            setTimeout(() => {
+                // Pick a random waste item from our database
+                const wasteItems = Object.keys(wasteDatabase);
+                const randomWaste = wasteItems[Math.floor(Math.random() * wasteItems.length)];
+                const waste = wasteDatabase[randomWaste];
+
+                // Update result
+                document.getElementById('wasteEmoji').textContent = waste.emoji;
+                document.getElementById('wasteName').textContent = waste.name;
+                document.getElementById('wasteDescription').textContent = waste.description;
+                document.getElementById('funFact').textContent = waste.funFact;
+
+                // Shuffle bins
+                const bins = waste.bins.sort(() => Math.random() - 0.5);
+                for (let i = 0; i < 4; i++) {
+                    const binElement = document.getElementById(`bin${i + 1}`);
+                    binElement.textContent = bins[i];
+                    binElement.classList.remove('correct');
+                    binElement.classList.add('other');
+                    if (bins[i].includes(waste.correctBin)) {
+                        binElement.classList.add('correct');
+                    }
+                }
+
+                // Award points
+                stats.totalScore += 10;
+                stats.streak++;
+                stats.correctAnswers++;
+                saveStats();
+                updateUI();
+
+                document.getElementById('loadingSpinner').style.display = 'none';
+                document.getElementById('result').classList.add('show');
+            }, 2000);
+        }
+
+        // Initialize
+        loadStats();
+    </script>
+</body>
+</html>
